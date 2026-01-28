@@ -7,10 +7,9 @@
     <style>
         body {
             font-family: "Helvetica Neue", Arial, sans-serif;
-            /* 背景を黒ベースに変更 */
             background-color: #121212;
             color: #e0e0e0;
-            padding: 20px;
+            padding: 10px; /* 全体の余白も減らす */
             display: flex;
             flex-direction: column;
             align-items: center;
@@ -18,134 +17,147 @@
 
         .container {
             width: 100%;
-            max-width: 800px;
+            max-width: 900px;
             display: flex;
             flex-direction: column;
-            gap: 40px;
+            gap: 20px; /* パネル間の隙間を減らす */
         }
 
-        /* ページタイトル */
         h1 {
             color: #fff;
-            margin: 10px 0 20px 0;
-            font-size: 2.2em;
+            margin: 5px 0 15px 0; /* マージン削減 */
+            font-size: 2.2em; /* 少しサイズ調整 */
             text-align: center;
-            border-bottom: 2px solid #333;
-            padding-bottom: 15px;
+            border-bottom: 1px solid #333;
+            padding-bottom: 10px;
             width: 100%;
         }
 
-        /* パネル (ダークグレー) */
         .panel {
             background: #1e1e1e;
             border-radius: 12px;
-            padding: 30px;
-            box-shadow: 0 10px 25px rgba(0,0,0,0.5);
-            border-left: 10px solid #555;
+            padding: 15px 20px; /* パディングを大幅に削減 */
+            box-shadow: 0 5px 15px rgba(0,0,0,0.5);
+            border-left: 8px solid #555;
             border: 1px solid #333;
-            border-left-width: 10px;
+            border-left-width: 8px;
         }
-        .panel-one { border-left-color: #f59e0b; } /* オレンジ */
-        .panel-two { border-left-color: #3b82f6; } /* 青 */
+        .panel-one { border-left-color: #f59e0b; }
+        .panel-two { border-left-color: #3b82f6; }
 
-        h2 { margin-top: 0; font-size: 1.5em; display: flex; align-items: center; gap: 10px; border-bottom: 1px solid #444; padding-bottom: 10px; color: #fff; }
+        h2 { 
+            margin-top: 0; font-size: 1.6em; 
+            display: flex; align-items: center; gap: 10px; 
+            border-bottom: 1px solid #444; padding-bottom: 5px; margin-bottom: 10px;
+            color: #fff; 
+        }
         
-        .description { margin-bottom: 20px; font-size: 1.05em; line-height: 1.6; color: #ccc; }
+        .description { 
+            margin-bottom: 10px; font-size: 1em; line-height: 1.4; color: #ccc; 
+        }
 
-        /* 入力エリア */
-        .input-wrapper { margin-bottom: 10px; position: relative; }
-        .label-text { font-weight: bold; display: block; margin-bottom: 5px; color: #aaa; }
+        .input-wrapper { margin-bottom: 5px; position: relative; }
+        .label-text { font-weight: bold; display: block; margin-bottom: 3px; color: #aaa; font-size: 0.9em; }
         
-        /* 入力欄 (ダークモード対応) */
         input[type="text"] {
-            width: 100%; padding: 12px; font-size: 1.2em; 
+            width: 100%; padding: 8px 12px; font-size: 1.4em; /* 文字は大きく */
             background: #2d2d2d; color: #fff; border: 2px solid #444;
             border-radius: 8px; font-family: monospace; letter-spacing: 2px; box-sizing: border-box; transition: 0.3s;
+            text-transform: uppercase;
         }
         input:focus { border-color: #3b82f6; outline: none; background: #333; }
 
-        /* 誘導用の光るアニメーション（黄色） */
         @keyframes gentle-glow {
             0% { box-shadow: 0 0 0 0 rgba(255, 193, 7, 0.8); border-color: #ffc107; }
-            50% { box-shadow: 0 0 0 10px rgba(255, 193, 7, 0.2); border-color: #ffc107; }
+            50% { box-shadow: 0 0 0 8px rgba(255, 193, 7, 0.2); border-color: #ffc107; }
             100% { box-shadow: 0 0 0 0 rgba(255, 193, 7, 0.8); border-color: #ffc107; }
         }
-        
-        /* ガイド用クラス */
         .guide-active {
             animation: gentle-glow 1.5s infinite ease-in-out;
             z-index: 10;
             border-color: #ffc107 !important;
         }
 
-        /* 鍵ボタンエリア */
         .key-action-area {
-            display: flex; gap: 15px; flex-wrap: wrap; align-items: flex-start; padding: 10px 0;
+            display: flex; gap: 10px; flex-wrap: wrap; align-items: center; padding: 5px 0;
         }
 
+        /* 矢印をコンパクトに */
         .step-arrow {
-            text-align: center; font-size: 24px; color: #555; margin: 5px 0; font-weight: bold;
+            text-align: center; font-size: 32px; color: #555; margin: 0; font-weight: bold; line-height: 1;
         }
 
-        /* 鍵ボタン */
+        /* 鍵ボタン: 余白を削ぎ落とし、中身は大きく */
         .key-btn {
             display: flex; flex-direction: column; align-items: center; justify-content: center;
-            padding: 10px 20px; border: 2px solid transparent; border-radius: 10px;
-            font-weight: bold; cursor: pointer; transition: 0.2s; min-width: 110px;
-            background: #2d2d2d; color: #fff; box-shadow: 0 4px 6px rgba(0,0,0,0.3);
+            padding: 8px 15px; /* 余白削減 */
+            border: 2px solid transparent; border-radius: 10px;
+            font-weight: bold; cursor: pointer; transition: 0.2s;
+            min-width: 120px; 
+            font-size: 1.1em;
+            background: #2d2d2d; color: #fff; box-shadow: 0 3px 5px rgba(0,0,0,0.3);
         }
         .key-btn:active { transform: scale(0.96); }
-        .key-btn:hover { transform: translateY(-2px); background: #3a3a3a; box-shadow: 0 6px 10px rgba(0,0,0,0.4); }
+        .key-btn:hover { transform: translateY(-2px); background: #3a3a3a; box-shadow: 0 5px 8px rgba(0,0,0,0.4); }
         .key-btn:disabled { opacity: 0.3; cursor: not-allowed; transform: none; box-shadow: none; background: #1a1a1a; color: #555; }
 
         .btn-orange { border-color: #d97706; color: #fbbf24; }
         .btn-blue { border-color: #2563eb; color: #60a5fa; }
         .btn-green { border-color: #059669; color: #34d399; }
 
-        .btn-reset { margin-left: auto; border: 1px solid #444; color: #888; font-size: 0.9em; padding: 8px 12px; align-self: center; background: transparent; }
+        .btn-reset { 
+            margin-left: auto; border: 1px solid #444; color: #888; font-size: 0.9em; 
+            padding: 5px 10px; align-self: center; background: transparent; 
+        }
         .btn-reset:hover { border-color: #888; color: #fff; }
 
-        .icon-large { font-size: 1.8em; margin-bottom: 5px; }
+        /* アイコンサイズは維持 */
+        .icon-large { font-size: 3em; margin-bottom: 2px; line-height: 1; }
 
-        /* 結果表示ボックス (ターミナル風) */
         .result-box {
-            background: #000; color: #4ade80; padding: 15px; border-radius: 8px;
-            font-family: monospace; font-size: 1.2em; min-height: 1.5em; word-break: break-all;
+            background: #000; color: #4ade80; 
+            padding: 10px 15px; /* 余白削減 */
+            border-radius: 8px;
+            font-family: monospace; font-size: 1.4em; min-height: 1.4em; word-break: break-all;
             border: 1px solid #333;
         }
         
-        /* 中間の暗号文ボックス (少し色をつける) */
-        .cipher-box { background: #2a1b0e; color: #fb923c; border-color: #9a3412; } /* オレンジ系ダーク */
-        .cipher-box-blue { background: #172554; color: #60a5fa; border-color: #1e40af; } /* 青系ダーク */
+        .cipher-box { background: #2a1b0e; color: #fb923c; border-color: #9a3412; }
+        .cipher-box-blue { background: #172554; color: #60a5fa; border-color: #1e40af; }
         
-        .status-msg { font-weight: bold; margin-top: 5px; font-size: 0.9em; min-height: 1.2em; }
+        .status-msg { font-weight: bold; margin-top: 5px; font-size: 1em; min-height: 1.2em; }
 
-        /* 計算詳細（袋とじ） */
+        /* 中間の枠線内の余白調整 */
+        .cipher-section {
+            background: #2a1b0e; padding: 10px 15px; border-radius: 10px; border: 2px solid #9a3412;
+        }
+        .cipher-section-blue {
+            background: #172554; padding: 10px 15px; border-radius: 10px; border: 2px solid #1e40af;
+        }
+
         details {
-            margin-top: 20px; border-top: 1px dashed #444; padding-top: 10px;
+            margin-top: 15px; border-top: 1px dashed #444; padding-top: 5px;
         }
         summary {
-            cursor: pointer; color: #aaa; font-size: 0.9em; font-weight: bold; padding: 8px;
+            cursor: pointer; color: #aaa; font-size: 0.9em; font-weight: bold; padding: 5px 10px;
             list-style: none; display: inline-block; background: #333; border-radius: 5px; border: 1px solid #444;
         }
         summary:hover { background: #444; color: #fff; }
         
         .math-content {
-            background: #111; padding: 15px; margin-top: 10px; border-radius: 8px; border: 1px solid #333;
-            font-family: "Courier New", monospace; font-size: 0.9em; color: #ccc; max-height: 250px; overflow-y: auto;
+            background: #111; padding: 10px; margin-top: 5px; border-radius: 8px; border: 1px solid #333;
+            font-family: "Courier New", monospace; font-size: 1em; color: #ccc; max-height: 150px; overflow-y: auto;
         }
-        .math-row { border-bottom: 1px dashed #333; padding: 6px 0; }
+        .math-row { border-bottom: 1px dashed #333; padding: 4px 0; }
         
-        /* 計算式のハイライト */
-        .hl-op { color: #60a5fa; font-weight: bold; } /* 青 */
-        .hl-key { color: #fbbf24; font-weight: bold; } /* 黄色 */
+        .hl-op { color: #60a5fa; font-weight: bold; }
+        .hl-key { color: #fbbf24; font-weight: bold; }
 
-        /* 説明ボックス (ダークモード用) */
         .key-def-box {
-            background: #431407; border-left: 4px solid #f97316; padding: 10px; margin-bottom: 15px; font-size: 0.95em; color: #fdba74;
+            background: #431407; border-left: 4px solid #f97316; padding: 8px; margin-bottom: 10px; font-size: 0.95em; color: #fdba74;
         }
         .char-code-box {
-            background: #172554; border-left: 4px solid #3b82f6; padding: 10px; margin-bottom: 15px; font-size: 0.95em; color: #bfdbfe;
+            background: #172554; border-left: 4px solid #3b82f6; padding: 8px; margin-bottom: 10px; font-size: 0.95em; color: #bfdbfe;
         }
 
     </style>
@@ -164,23 +176,22 @@
 
         <div class="input-wrapper">
             <span class="label-text">1. 好きな文字列を入れましょう (英数入力, A-Zと0-9のみ)</span>
-            <div style="display:flex; gap:10px;">
-                <input type="text" id="sym-input" class="guide-active" placeholder="HELLO" oninput="handleSymInput(this)">
-                
-                <button class="key-btn btn-orange" id="btn-sym-encrypt" onclick="symEncrypt()" style="min-width:140px; padding: 5px;">
+            <div style="display:flex; gap:10px; align-items: center;">
+                <input type="text" id="sym-input" class="guide-active" placeholder="HELLO" oninput="handleInputGuide(this, 'btn-sym-encrypt')">
+                <button class="key-btn btn-orange" id="btn-sym-encrypt" onclick="symEncrypt()" style="min-width:140px;">
                     <span class="icon-large">🔑</span><span>鍵をかける</span>
                 </button>
             </div>
         </div>
 
-        <div class="step-arrow">⬇ 暗号化 ⬇</div>
+        <div class="step-arrow">⬇</div>
 
-        <div style="background:#2a1b0e; padding:15px; border-radius:10px; border:2px solid #9a3412;">
+        <div class="cipher-section">
             <span class="label-text" style="color:#fdba74;">2. 暗号化されたデータ (Cipher Text)</span>
             <div class="result-box cipher-box" id="sym-cipher-view">---</div>
-            <div class="status-msg" style="color:#fdba74;">このデータに対して、同じ鍵を使います：</div>
+            <div class="status-msg" style="color:#fdba74; margin-bottom:5px;">このデータに対して、同じ鍵を使います：</div>
         
-            <div class="key-action-area" style="padding-bottom:0;">
+            <div class="key-action-area">
                 <button class="key-btn btn-orange" id="btn-sym-decrypt" onclick="symDecrypt()" disabled>
                     <span class="icon-large">🔑</span>
                     <span>鍵をあける<br><small>(同じ鍵)</small></span>
@@ -189,7 +200,7 @@
             </div>
         </div>
 
-        <div class="step-arrow">⬇ 復号結果 ⬇</div>
+        <div class="step-arrow">⬇</div>
 
         <div>
             <span class="label-text">3. 最終結果</span>
@@ -213,23 +224,22 @@
 
         <div class="input-wrapper">
             <span class="label-text">1. 好きな文字列を入れましょう (英数入力, A-Zと0-9のみ)</span>
-            <div style="display:flex; gap:10px;">
-                <input type="text" id="rsa-input" class="guide-active" placeholder="ABC" oninput="handleRsaInput(this)">
-                
-                <button class="key-btn btn-blue" id="btn-rsa-encrypt" onclick="rsaEncrypt()" style="min-width:140px; padding: 5px;">
+            <div style="display:flex; gap:10px; align-items: center;">
+                <input type="text" id="rsa-input" class="guide-active" placeholder="ABC" oninput="handleInputGuide(this, 'btn-rsa-encrypt')">
+                <button class="key-btn btn-blue" id="btn-rsa-encrypt" onclick="rsaEncrypt()" style="min-width:140px;">
                     <span class="icon-large">🔒</span><span>鍵A でかける</span>
                 </button>
             </div>
         </div>
 
-        <div class="step-arrow">⬇ 暗号化 ⬇</div>
+        <div class="step-arrow">⬇</div>
 
-        <div style="background:#172554; padding:15px; border-radius:10px; border:2px solid #1e40af;">
+        <div class="cipher-section-blue">
             <span class="label-text" style="color:#93c5fd;">2. 暗号化されたデータ (Cipher Text)</span>
             <div class="result-box cipher-box-blue" id="rsa-cipher-view">---</div>
-            <div class="status-msg" style="color:#93c5fd;">このデータに対して、次の鍵を使います：</div>
+            <div class="status-msg" style="color:#93c5fd; margin-bottom:5px;">このデータに対して、次の鍵を使います：</div>
         
-            <div class="key-action-area" style="padding-bottom:0;">
+            <div class="key-action-area">
                 <button class="key-btn btn-blue" id="btn-wrong" onclick="rsaWrongDecrypt()" disabled style="opacity:0.6;">
                     <span class="icon-large">🔒</span>
                     <span>鍵A であける<br><small>(実験)</small></span>
@@ -244,7 +254,7 @@
             </div>
         </div>
 
-        <div class="step-arrow">⬇ 復号結果 ⬇</div>
+        <div class="step-arrow">⬇</div>
 
         <div>
             <span class="label-text">3. 最終結果</span>
@@ -267,37 +277,44 @@
         const btn = document.getElementById(btnId);
         
         if (hasValue) {
-            // 文字が入ったら：入力欄の光を消し、ボタンを光らせる
             input.classList.remove('guide-active');
             btn.classList.add('guide-active');
         } else {
-            // 文字がないなら：入力欄を光らせ、ボタンの光を消す
             input.classList.add('guide-active');
             btn.classList.remove('guide-active');
         }
+    }
+
+    function handleInputGuide(el, btnId) {
+        updateGuide(el.id, btnId, el.value.length > 0);
+    }
+
+    // --- 入力チェック用関数 ---
+    function getValidatedText(inputId) {
+        const input = document.getElementById(inputId);
+        const rawText = input.value;
+        
+        if(!rawText) return null;
+
+        const upperText = rawText.toUpperCase();
+        if (/[^A-Z0-9 ]/.test(upperText)) {
+            alert("⚠️ アルファベットと数字のみ入力してください。\n(日本語や記号は使えません)");
+            return null;
+        }
+        return upperText;
     }
 
     // --- 共通鍵ロジック ---
     const SYM_KEY = 3;
     let symCipherData = "";
 
-    function handleSymInput(el) {
-        // バリデーション
-        el.value = el.value.toUpperCase().replace(/[^A-Z0-9 ]/g, '');
-        // ガイド更新
-        updateGuide('sym-input', 'btn-sym-encrypt', el.value.length > 0);
-    }
-
     function symEncrypt() {
-        const text = document.getElementById('sym-input').value;
+        const text = getValidatedText('sym-input');
         if(!text) return;
 
-        // ボタンの光を消す（アクション完了）
         document.getElementById('btn-sym-encrypt').classList.remove('guide-active');
 
         let resStr = "";
-        
-        // 文字コードの説明を追加
         let logHtml = `
             <div class="char-code-box">
                 <strong>💡 文字には数字が割り当てられています</strong><br>
@@ -362,7 +379,6 @@
         document.getElementById('sym-log').innerText = "まだ計算していません。";
         document.getElementById('btn-sym-decrypt').disabled = true;
         symCipherData = "";
-        // ガイドリセット
         updateGuide('sym-input', 'btn-sym-encrypt', false);
     }
 
@@ -372,13 +388,6 @@
     const KEY_A = 7n;
     const KEY_B = 103n;
     let rsaEncryptedValues = []; 
-
-    function handleRsaInput(el) {
-        // バリデーション
-        el.value = el.value.toUpperCase().replace(/[^A-Z0-9 ]/g, '');
-        // ガイド更新
-        updateGuide('rsa-input', 'btn-rsa-encrypt', el.value.length > 0);
-    }
 
     function modPow(base, exp, mod) {
         let res = 1n, b = BigInt(base), e = BigInt(exp), m = BigInt(mod);
@@ -391,10 +400,9 @@
     }
 
     function rsaEncrypt() {
-        const text = document.getElementById('rsa-input').value;
+        const text = getValidatedText('rsa-input');
         if(!text) return;
         
-        // ボタンの光を消す
         document.getElementById('btn-rsa-encrypt').classList.remove('guide-active');
 
         rsaEncryptedValues = [];
@@ -404,7 +412,7 @@
             <div class="char-code-box">
                 <strong>💡 文字には数字が割り当てられています</strong><br>
                 計算をする前に、文字を「番号」に置き換えます。<br>
-                (例: A=65, B=66 ... 1=49, 2=50 ... )
+                (例: A=65, B=66 ... )
             </div>
             <div style="margin-bottom:10px;">
                 <strong>【暗号化】 鍵Aは、数値を「${KEY_A}乗」して「${N}で割った余り」に変換します</strong>
@@ -491,7 +499,6 @@
         document.getElementById('btn-wrong').disabled = true;
         document.getElementById('btn-correct').disabled = true;
         document.getElementById('btn-wrong').style.opacity = "0.6";
-        // ガイドリセット
         updateGuide('rsa-input', 'btn-rsa-encrypt', false);
     }
 </script>
