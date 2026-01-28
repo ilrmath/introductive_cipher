@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>鍵の仕組み体験：Dark Mode</title>
+    <title>暗号入門</title>
     <style>
         body {
             font-family: "Helvetica Neue", Arial, sans-serif;
@@ -22,6 +22,17 @@
             display: flex;
             flex-direction: column;
             gap: 40px;
+        }
+
+        /* ページタイトル */
+        h1 {
+            color: #fff;
+            margin: 10px 0 20px 0;
+            font-size: 2.2em;
+            text-align: center;
+            border-bottom: 2px solid #333;
+            padding-bottom: 15px;
+            width: 100%;
         }
 
         /* パネル (ダークグレー) */
@@ -142,6 +153,8 @@
 <body>
 
 <div class="container">
+    
+    <h1>暗号入門</h1>
 
     <div class="panel panel-one">
         <h2>🔑 1. 同じ鍵で開け閉めできる方式</h2>
@@ -284,7 +297,7 @@
 
         let resStr = "";
         
-        // ★修正点：文字コードの説明を追加
+        // 文字コードの説明を追加
         let logHtml = `
             <div class="char-code-box">
                 <strong>💡 文字には数字が割り当てられています</strong><br>
@@ -389,7 +402,7 @@
         
         let logHtml = `
             <div class="char-code-box">
-                <strong>💡 アルファベットには数字が割り当てられています</strong><br>
+                <strong>💡 文字には数字が割り当てられています</strong><br>
                 計算をする前に、文字を「番号」に置き換えます。<br>
                 (例: A=65, B=66 ... 1=49, 2=50 ... )
             </div>
