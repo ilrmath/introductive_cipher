@@ -1,0 +1,487 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>鍵の仕組み体験：Dark Mode</title>
+    <style>
+        body {
+            font-family: "Helvetica Neue", Arial, sans-serif;
+            /* 背景を黒ベースに変更 */
+            background-color: #121212;
+            color: #e0e0e0;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 800px;
+            display: flex;
+            flex-direction: column;
+            gap: 40px;
+        }
+
+        /* パネル (ダークグレー) */
+        .panel {
+            background: #1e1e1e;
+            border-radius: 12px;
+            padding: 30px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.5);
+            border-left: 10px solid #555;
+            border: 1px solid #333;
+            border-left-width: 10px;
+        }
+        .panel-one { border-left-color: #f59e0b; } /* オレンジ */
+        .panel-two { border-left-color: #3b82f6; } /* 青 */
+
+        h2 { margin-top: 0; font-size: 1.5em; display: flex; align-items: center; gap: 10px; border-bottom: 1px solid #444; padding-bottom: 10px; color: #fff; }
+        
+        .description { margin-bottom: 20px; font-size: 1.05em; line-height: 1.6; color: #ccc; }
+
+        /* 入力エリア */
+        .input-wrapper { margin-bottom: 10px; position: relative; }
+        .label-text { font-weight: bold; display: block; margin-bottom: 5px; color: #aaa; }
+        
+        /* 入力欄 (ダークモード対応) */
+        input[type="text"] {
+            width: 100%; padding: 12px; font-size: 1.2em; 
+            background: #2d2d2d; color: #fff; border: 2px solid #444;
+            border-radius: 8px; font-family: monospace; letter-spacing: 2px; box-sizing: border-box; transition: 0.3s;
+        }
+        input:focus { border-color: #3b82f6; outline: none; background: #333; }
+
+        /* 誘導用の光るアニメーション（黄色） */
+        @keyframes gentle-glow {
+            0% { box-shadow: 0 0 0 0 rgba(255, 193, 7, 0.8); border-color: #ffc107; }
+            50% { box-shadow: 0 0 0 10px rgba(255, 193, 7, 0.2); border-color: #ffc107; }
+            100% { box-shadow: 0 0 0 0 rgba(255, 193, 7, 0.8); border-color: #ffc107; }
+        }
+        
+        /* ガイド用クラス */
+        .guide-active {
+            animation: gentle-glow 1.5s infinite ease-in-out;
+            z-index: 10;
+            border-color: #ffc107 !important;
+        }
+
+        /* 鍵ボタンエリア */
+        .key-action-area {
+            display: flex; gap: 15px; flex-wrap: wrap; align-items: flex-start; padding: 10px 0;
+        }
+
+        .step-arrow {
+            text-align: center; font-size: 24px; color: #555; margin: 5px 0; font-weight: bold;
+        }
+
+        /* 鍵ボタン */
+        .key-btn {
+            display: flex; flex-direction: column; align-items: center; justify-content: center;
+            padding: 10px 20px; border: 2px solid transparent; border-radius: 10px;
+            font-weight: bold; cursor: pointer; transition: 0.2s; min-width: 110px;
+            background: #2d2d2d; color: #fff; box-shadow: 0 4px 6px rgba(0,0,0,0.3);
+        }
+        .key-btn:active { transform: scale(0.96); }
+        .key-btn:hover { transform: translateY(-2px); background: #3a3a3a; box-shadow: 0 6px 10px rgba(0,0,0,0.4); }
+        .key-btn:disabled { opacity: 0.3; cursor: not-allowed; transform: none; box-shadow: none; background: #1a1a1a; color: #555; }
+
+        .btn-orange { border-color: #d97706; color: #fbbf24; }
+        .btn-blue { border-color: #2563eb; color: #60a5fa; }
+        .btn-green { border-color: #059669; color: #34d399; }
+
+        .btn-reset { margin-left: auto; border: 1px solid #444; color: #888; font-size: 0.9em; padding: 8px 12px; align-self: center; background: transparent; }
+        .btn-reset:hover { border-color: #888; color: #fff; }
+
+        .icon-large { font-size: 1.8em; margin-bottom: 5px; }
+
+        /* 結果表示ボックス (ターミナル風) */
+        .result-box {
+            background: #000; color: #4ade80; padding: 15px; border-radius: 8px;
+            font-family: monospace; font-size: 1.2em; min-height: 1.5em; word-break: break-all;
+            border: 1px solid #333;
+        }
+        
+        /* 中間の暗号文ボックス (少し色をつける) */
+        .cipher-box { background: #2a1b0e; color: #fb923c; border-color: #9a3412; } /* オレンジ系ダーク */
+        .cipher-box-blue { background: #172554; color: #60a5fa; border-color: #1e40af; } /* 青系ダーク */
+        
+        .status-msg { font-weight: bold; margin-top: 5px; font-size: 0.9em; min-height: 1.2em; }
+
+        /* 計算詳細（袋とじ） */
+        details {
+            margin-top: 20px; border-top: 1px dashed #444; padding-top: 10px;
+        }
+        summary {
+            cursor: pointer; color: #aaa; font-size: 0.9em; font-weight: bold; padding: 8px;
+            list-style: none; display: inline-block; background: #333; border-radius: 5px; border: 1px solid #444;
+        }
+        summary:hover { background: #444; color: #fff; }
+        
+        .math-content {
+            background: #111; padding: 15px; margin-top: 10px; border-radius: 8px; border: 1px solid #333;
+            font-family: "Courier New", monospace; font-size: 0.9em; color: #ccc; max-height: 250px; overflow-y: auto;
+        }
+        .math-row { border-bottom: 1px dashed #333; padding: 6px 0; }
+        
+        /* 計算式のハイライト */
+        .hl-op { color: #60a5fa; font-weight: bold; } /* 青 */
+        .hl-key { color: #fbbf24; font-weight: bold; } /* 黄色 */
+
+        /* 説明ボックス (ダークモード用) */
+        .key-def-box {
+            background: #431407; border-left: 4px solid #f97316; padding: 10px; margin-bottom: 15px; font-size: 0.95em; color: #fdba74;
+        }
+        .char-code-box {
+            background: #172554; border-left: 4px solid #3b82f6; padding: 10px; margin-bottom: 15px; font-size: 0.95em; color: #bfdbfe;
+        }
+
+    </style>
+</head>
+<body>
+
+<div class="container">
+
+    <div class="panel panel-one">
+        <h2>🔑 1. 同じ鍵で開け閉めできる方式</h2>
+        <div class="description">
+            1本の共通の鍵を使います。<strong>「閉めた鍵」を持っていれば、誰でも「開ける」ことができます。</strong>
+        </div>
+
+        <div class="input-wrapper">
+            <span class="label-text">1. 好きな文字列を入れましょう (英数入力, A-Zと0-9のみ)</span>
+            <div style="display:flex; gap:10px;">
+                <input type="text" id="sym-input" class="guide-active" placeholder="HELLO" oninput="handleSymInput(this)">
+                
+                <button class="key-btn btn-orange" id="btn-sym-encrypt" onclick="symEncrypt()" style="min-width:140px; padding: 5px;">
+                    <span class="icon-large">🔑</span><span>鍵をかける</span>
+                </button>
+            </div>
+        </div>
+
+        <div class="step-arrow">⬇ 暗号化 ⬇</div>
+
+        <div style="background:#2a1b0e; padding:15px; border-radius:10px; border:2px solid #9a3412;">
+            <span class="label-text" style="color:#fdba74;">2. 暗号化されたデータ (Cipher Text)</span>
+            <div class="result-box cipher-box" id="sym-cipher-view">---</div>
+            <div class="status-msg" style="color:#fdba74;">このデータに対して、同じ鍵を使います：</div>
+        
+            <div class="key-action-area" style="padding-bottom:0;">
+                <button class="key-btn btn-orange" id="btn-sym-decrypt" onclick="symDecrypt()" disabled>
+                    <span class="icon-large">🔑</span>
+                    <span>鍵をあける<br><small>(同じ鍵)</small></span>
+                </button>
+                <button class="key-btn btn-reset" onclick="resetSym()">↻ リセット</button>
+            </div>
+        </div>
+
+        <div class="step-arrow">⬇ 復号結果 ⬇</div>
+
+        <div>
+            <span class="label-text">3. 最終結果</span>
+            <div class="result-box" id="sym-final-result">---</div>
+            <div class="status-msg" id="sym-status" style="color:#fbbf24;"></div>
+        </div>
+
+        <details>
+            <summary>🔢 計算の詳細を見る</summary>
+            <div class="math-content" id="sym-log">まだ計算していません。</div>
+        </details>
+    </div>
+
+
+    <div class="panel panel-two">
+        <h2>🔐 2. 違う鍵で開け閉めする方式</h2>
+        <div class="description">
+            <strong>「鍵Aで閉めたもの」は、鍵A自身では開けられません。</strong><br>
+            鍵Aと対になる「鍵B」だけが開くことができます。
+        </div>
+
+        <div class="input-wrapper">
+            <span class="label-text">1. 好きな文字列を入れましょう (英数入力, A-Zと0-9のみ)</span>
+            <div style="display:flex; gap:10px;">
+                <input type="text" id="rsa-input" class="guide-active" placeholder="ABC" oninput="handleRsaInput(this)">
+                
+                <button class="key-btn btn-blue" id="btn-rsa-encrypt" onclick="rsaEncrypt()" style="min-width:140px; padding: 5px;">
+                    <span class="icon-large">🔒</span><span>鍵A でかける</span>
+                </button>
+            </div>
+        </div>
+
+        <div class="step-arrow">⬇ 暗号化 ⬇</div>
+
+        <div style="background:#172554; padding:15px; border-radius:10px; border:2px solid #1e40af;">
+            <span class="label-text" style="color:#93c5fd;">2. 暗号化されたデータ (Cipher Text)</span>
+            <div class="result-box cipher-box-blue" id="rsa-cipher-view">---</div>
+            <div class="status-msg" style="color:#93c5fd;">このデータに対して、次の鍵を使います：</div>
+        
+            <div class="key-action-area" style="padding-bottom:0;">
+                <button class="key-btn btn-blue" id="btn-wrong" onclick="rsaWrongDecrypt()" disabled style="opacity:0.6;">
+                    <span class="icon-large">🔒</span>
+                    <span>鍵A であける<br><small>(実験)</small></span>
+                </button>
+
+                <button class="key-btn btn-green" id="btn-correct" onclick="rsaDecrypt()" disabled>
+                    <span class="icon-large">🗝️</span>
+                    <span>鍵B であける<br><small>(正解)</small></span>
+                </button>
+                
+                <button class="key-btn btn-reset" onclick="resetRsa()">↻ リセット</button>
+            </div>
+        </div>
+
+        <div class="step-arrow">⬇ 復号結果 ⬇</div>
+
+        <div>
+            <span class="label-text">3. 最終結果</span>
+            <div class="result-box" id="rsa-final-result">---</div>
+            <div class="status-msg" id="rsa-status"></div>
+        </div>
+
+        <details>
+            <summary>🔢 計算の詳細を見る</summary>
+            <div class="math-content" id="rsa-log">まだ計算していません。</div>
+        </details>
+    </div>
+
+</div>
+
+<script>
+    // --- ガイド制御用関数 ---
+    function updateGuide(inputId, btnId, hasValue) {
+        const input = document.getElementById(inputId);
+        const btn = document.getElementById(btnId);
+        
+        if (hasValue) {
+            // 文字が入ったら：入力欄の光を消し、ボタンを光らせる
+            input.classList.remove('guide-active');
+            btn.classList.add('guide-active');
+        } else {
+            // 文字がないなら：入力欄を光らせ、ボタンの光を消す
+            input.classList.add('guide-active');
+            btn.classList.remove('guide-active');
+        }
+    }
+
+    // --- 共通鍵ロジック ---
+    const SYM_KEY = 3;
+    let symCipherData = "";
+
+    function handleSymInput(el) {
+        // バリデーション
+        el.value = el.value.toUpperCase().replace(/[^A-Z0-9 ]/g, '');
+        // ガイド更新
+        updateGuide('sym-input', 'btn-sym-encrypt', el.value.length > 0);
+    }
+
+    function symEncrypt() {
+        const text = document.getElementById('sym-input').value;
+        if(!text) return;
+
+        // ボタンの光を消す（アクション完了）
+        document.getElementById('btn-sym-encrypt').classList.remove('guide-active');
+
+        let resStr = "";
+        
+        // ★修正点：文字コードの説明を追加
+        let logHtml = `
+            <div class="char-code-box">
+                <strong>💡 文字には数字が割り当てられています</strong><br>
+                計算をする前に、文字を「番号」に置き換えます。<br>
+                (例: A=65, B=66 ... )
+            </div>
+            <div class="key-def-box">
+                <strong>鍵：${SYM_KEY}</strong><br>
+                (暗号、復号の仕組みに関わる変数を「鍵」といいます。<br>
+                ここでは文字を「${SYM_KEY}つずらす」という数字が鍵になります)
+            </div>
+            <div style="margin-bottom:10px; padding-bottom:5px; border-bottom:1px solid #444;">
+                <strong>【暗号化】 足し算</strong>
+            </div>`;
+
+        for(let i=0; i<text.length; i++) {
+            if(text[i] === ' ') { resStr += ' '; continue; }
+            const code = text.charCodeAt(i);
+            const newCode = code + SYM_KEY;
+            const char = String.fromCharCode(newCode);
+            resStr += char;
+            logHtml += `<div class="math-row">'${text[i]}'(${code}) <span class="hl-op">+ <span class="hl-key">${SYM_KEY}(鍵)</span></span> = ${newCode} ('${char}')</div>`;
+        }
+        
+        symCipherData = resStr;
+        document.getElementById('sym-cipher-view').innerText = resStr;
+        document.getElementById('sym-log').innerHTML = logHtml;
+        
+        document.getElementById('btn-sym-decrypt').disabled = false;
+        document.getElementById('sym-final-result').innerText = "---";
+        document.getElementById('sym-status').innerText = "";
+    }
+
+    function symDecrypt() {
+        if(!symCipherData) return;
+        let resStr = "";
+        let logHtml = document.getElementById('sym-log').innerHTML;
+
+        logHtml += `<div style="margin-top:15px; margin-bottom:10px; padding-bottom:5px; border-top:1px solid #444; padding-top:10px;">
+            <strong>【復号】 引き算 (同じ鍵を使用)</strong>
+        </div>`;
+
+        for(let i=0; i<symCipherData.length; i++) {
+            if(symCipherData[i] === ' ') { resStr += ' '; continue; }
+            const code = symCipherData.charCodeAt(i);
+            const newCode = code - SYM_KEY;
+            const char = String.fromCharCode(newCode);
+            resStr += char;
+            logHtml += `<div class="math-row">'${symCipherData[i]}'(${code}) <span class="hl-op">- <span class="hl-key">${SYM_KEY}(鍵)</span></span> = ${newCode} ('${char}')</div>`;
+        }
+
+        document.getElementById('sym-final-result').innerText = resStr;
+        document.getElementById('sym-status').innerText = "🔓 鍵をあけました。元の文字に戻りました。";
+        document.getElementById('sym-log').innerHTML = logHtml;
+    }
+
+    function resetSym() {
+        document.getElementById('sym-input').value = "";
+        document.getElementById('sym-cipher-view').innerText = "---";
+        document.getElementById('sym-final-result').innerText = "---";
+        document.getElementById('sym-status').innerText = "";
+        document.getElementById('sym-log').innerText = "まだ計算していません。";
+        document.getElementById('btn-sym-decrypt').disabled = true;
+        symCipherData = "";
+        // ガイドリセット
+        updateGuide('sym-input', 'btn-sym-encrypt', false);
+    }
+
+
+    // --- RSAロジック ---
+    const N = 143n;
+    const KEY_A = 7n;
+    const KEY_B = 103n;
+    let rsaEncryptedValues = []; 
+
+    function handleRsaInput(el) {
+        // バリデーション
+        el.value = el.value.toUpperCase().replace(/[^A-Z0-9 ]/g, '');
+        // ガイド更新
+        updateGuide('rsa-input', 'btn-rsa-encrypt', el.value.length > 0);
+    }
+
+    function modPow(base, exp, mod) {
+        let res = 1n, b = BigInt(base), e = BigInt(exp), m = BigInt(mod);
+        while (e > 0n) {
+            if (e % 2n === 1n) res = (res * b) % m;
+            b = (b * b) % m;
+            e /= 2n;
+        }
+        return res;
+    }
+
+    function rsaEncrypt() {
+        const text = document.getElementById('rsa-input').value;
+        if(!text) return;
+        
+        // ボタンの光を消す
+        document.getElementById('btn-rsa-encrypt').classList.remove('guide-active');
+
+        rsaEncryptedValues = [];
+        let displayHex = "";
+        
+        let logHtml = `
+            <div class="char-code-box">
+                <strong>💡 アルファベットには数字が割り当てられています</strong><br>
+                計算をする前に、文字を「番号」に置き換えます。<br>
+                (例: A=65, B=66 ... 1=49, 2=50 ... )
+            </div>
+            <div style="margin-bottom:10px;">
+                <strong>【暗号化】 鍵Aは、数値を「${KEY_A}乗」して「${N}で割った余り」に変換します</strong>
+            </div>`;
+
+        for(let i=0; i<text.length; i++) {
+            if(text[i] === ' ') continue;
+            const m = BigInt(text.charCodeAt(i));
+            const c = modPow(m, KEY_A, N);
+            
+            rsaEncryptedValues.push(c);
+            displayHex += c.toString(16).toUpperCase().padStart(2, '0') + " ";
+
+            logHtml += `<div class="math-row">
+                '${text[i]}'(${m}) の <span class="hl-op">[${KEY_A}乗] ÷ ${N} の余り</span> = ${c}
+            </div>`;
+        }
+
+        document.getElementById('rsa-cipher-view').innerText = displayHex;
+        document.getElementById('rsa-log').innerHTML = logHtml;
+        document.getElementById('btn-wrong').disabled = false;
+        document.getElementById('btn-correct').disabled = false;
+        document.getElementById('btn-wrong').style.opacity = "1";
+        document.getElementById('rsa-final-result').innerText = "---";
+        document.getElementById('rsa-status').innerText = "";
+    }
+
+    function rsaDecrypt() {
+        if(rsaEncryptedValues.length === 0) return;
+        let resStr = "";
+        let logHtml = document.getElementById('rsa-log').innerHTML; 
+        
+        logHtml += `<div style="margin-top:15px; margin-bottom:10px; border-top:1px solid #444; padding-top:10px;">
+            <strong>【復号】 鍵Bは、数値を「${KEY_B}乗」して「${N}で割った余り」に変換します (正解)</strong>
+        </div>`;
+
+        for(let c of rsaEncryptedValues) {
+            const m = modPow(c, KEY_B, N);
+            const char = String.fromCharCode(Number(m));
+            resStr += char;
+            
+            logHtml += `<div class="math-row">
+                データ(${c}) の <span class="hl-op">[${KEY_B}乗] ÷ ${N} の余り</span> = ${m} ('${char}')
+            </div>`;
+        }
+
+        document.getElementById('rsa-final-result').innerText = resStr;
+        document.getElementById('rsa-status').innerHTML = "<span style='color:#4ade80'>🔓 鍵Bであけました（元の文字に戻りました！）</span>";
+        document.getElementById('rsa-log').innerHTML = logHtml;
+    }
+
+    function rsaWrongDecrypt() {
+        if(rsaEncryptedValues.length === 0) return;
+        let resStr = "";
+        let logHtml = document.getElementById('rsa-log').innerHTML; 
+        
+        logHtml += `<div style="margin-top:15px; margin-bottom:10px; border-top:1px solid #444; padding-top:10px; color:#ef4444;">
+            <strong>【復号実験】 鍵Aは、数値を「${KEY_A}乗」して「${N}で割った余り」に変換します (間違い)</strong>
+        </div>`;
+
+        for(let c of rsaEncryptedValues) {
+            const wrongM = modPow(c, KEY_A, N);
+            const code = Number(wrongM);
+            const char = String.fromCharCode(code); 
+            resStr += char;
+            
+            logHtml += `<div class="math-row" style="color:#ef4444;">
+                データ(${c}) の <span class="hl-op">[${KEY_A}乗] ÷ ${N} の余り</span> = ${wrongM} ('${char}')
+            </div>`;
+        }
+
+        document.getElementById('rsa-final-result').innerText = resStr;
+        document.getElementById('rsa-status').innerHTML = "<span style='color:#ef4444'>❌ 鍵Aで閉めたものは、鍵Aでは開きません（元の文字列とは違う文字列になっています）</span>";
+        document.getElementById('rsa-log').innerHTML = logHtml;
+    }
+
+    function resetRsa() {
+        rsaEncryptedValues = [];
+        document.getElementById('rsa-input').value = "";
+        document.getElementById('rsa-cipher-view').innerText = "---";
+        document.getElementById('rsa-final-result').innerText = "---";
+        document.getElementById('rsa-status').innerText = "";
+        document.getElementById('rsa-log').innerText = "まだ計算していません。";
+        document.getElementById('btn-wrong').disabled = true;
+        document.getElementById('btn-correct').disabled = true;
+        document.getElementById('btn-wrong').style.opacity = "0.6";
+        // ガイドリセット
+        updateGuide('rsa-input', 'btn-rsa-encrypt', false);
+    }
+</script>
+
+</body>
+</html>
